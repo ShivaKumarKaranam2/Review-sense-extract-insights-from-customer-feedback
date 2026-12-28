@@ -11,5 +11,8 @@ user_data/
 .env
 venv/
 *.log
-*infosys
+
+*node_modules
+frontend/dist/
+.DS_Store
 

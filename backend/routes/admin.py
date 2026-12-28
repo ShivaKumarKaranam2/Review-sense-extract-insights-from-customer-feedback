@@ -21,7 +21,12 @@ def admin_get_predictions():
     conn = get_conn()
     cur = conn.cursor()
     cur.execute("""
-        SELECT * FROM aspect_sentiment_records ORDER BY created_at DESC
+        SELECT email, sentence, aspect, aspect_sentiment, aspect_score, overall_sentiment, overall_score, created_at
+        FROM aspect_sentiment_records
+        UNION ALL
+        SELECT email, sentence, aspect, aspect_sentiment, aspect_score, overall_sentiment, overall_score, created_at
+        FROM aspect_sentiment_records2
+        ORDER BY created_at DESC
     """)
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
@@ -57,7 +62,10 @@ def admin_global_stats():
     total_users = cur.fetchone()[0]
 
     # total predictions made
-    cur.execute("SELECT COUNT(*) FROM aspect_sentiment_records")
+    cur.execute("""
+        SELECT (SELECT COUNT(*) FROM aspect_sentiment_records) +
+               (SELECT COUNT(*) FROM aspect_sentiment_records2)
+    """)
     total_predictions = cur.fetchone()[0]
 
     # total active learning corrections
@@ -69,6 +77,10 @@ def admin_global_stats():
         SELECT email, sentence, aspect, aspect_sentiment AS sentiment, 
                aspect_score AS score, overall_sentiment, overall_score
         FROM aspect_sentiment_records
+        UNION ALL
+        SELECT email, sentence, aspect, aspect_sentiment AS sentiment, 
+               aspect_score AS score, overall_sentiment, overall_score
+        FROM aspect_sentiment_records2
     """)
     rows = [dict(r) for r in cur.fetchall()]
 

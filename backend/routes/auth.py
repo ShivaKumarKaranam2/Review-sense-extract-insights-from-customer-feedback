@@ -27,7 +27,8 @@ def signup(payload: SignupModel):
 
         return {"message": "Account created"}
 
-
+    except HTTPException:
+        raise
     except Exception as e:
         print("❌ Signup error:", e)
         raise HTTPException(status_code=500, detail=str(e))

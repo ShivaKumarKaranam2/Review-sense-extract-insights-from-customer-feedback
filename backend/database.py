@@ -36,7 +36,22 @@ def init_db():
     )
     ''')
 
-    # Table for Aspect-Based Sentiment Analysis
+    # Table for Aspect-Based Sentiment Analysis (legacy + current)
+    c.execute('''
+    CREATE TABLE IF NOT EXISTS aspect_sentiment_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL,
+        sentence TEXT NOT NULL,
+        aspect TEXT NOT NULL,
+        aspect_sentiment TEXT,
+        aspect_score REAL,
+        overall_sentiment TEXT,
+        overall_score REAL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY(email) REFERENCES users(email)
+    )
+    ''')
+
     c.execute('''
     CREATE TABLE IF NOT EXISTS aspect_sentiment_records2 (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -219,13 +234,17 @@ def get_user_stats(email: str):
     conn = get_conn()
     c = conn.cursor()
 
-    # Fetch all aspect-level sentiment records
+    # Fetch all aspect-level sentiment records across legacy and current tables
     c.execute("""
-        SELECT sentence, aspect, aspect_sentiment, aspect_score, overall_sentiment, overall_score
+        SELECT sentence, aspect, aspect_sentiment, aspect_score, overall_sentiment, overall_score, created_at
         FROM aspect_sentiment_records
         WHERE email = ?
+        UNION ALL
+        SELECT sentence, aspect, aspect_sentiment, aspect_score, overall_sentiment, overall_score, created_at
+        FROM aspect_sentiment_records2
+        WHERE email = ?
         ORDER BY created_at DESC
-    """, (email,))
+    """, (email, email))
     
     rows = c.fetchall()
     conn.close()
